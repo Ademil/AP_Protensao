@@ -1,0 +1,1052 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Calculadora – APavan_Concreto Protendido | NBR 6118</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Barlow+Condensed:wght@400;600;700;800&family=Barlow:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* ── Reset & Base ─────────────────────────────────────────────────── */
+*{box-sizing:border-box;margin:0;padding:0;}
+:root{
+  --bg:#0D1117;
+  --card:#161B22;
+  --border:#21262D;
+  --accent:#E8A020;
+  --accent-light:#F5C35A;
+  --text:#E6EDF3;
+  --muted:#8B949E;
+  --success:#3FB950;
+  --danger:#F85149;
+  --info:#58A6FF;
+}
+html{scroll-behavior:smooth;}
+body{background:var(--bg);color:var(--text);font-family:'Barlow',sans-serif;min-height:100vh;padding-bottom:60px;}
+::-webkit-scrollbar{width:6px;height:6px;}
+::-webkit-scrollbar-track{background:var(--card);}
+::-webkit-scrollbar-thumb{background:var(--border);border-radius:3px;}
+input[type=number]{-moz-appearance:textfield;}
+input::-webkit-outer-spin-button,input::-webkit-inner-spin-button{-webkit-appearance:none;}
+
+/* ── Layout ───────────────────────────────────────────────────────── */
+.header{
+  background:linear-gradient(135deg,var(--card) 0%,#0a0f15 100%);
+  border-bottom:2px solid var(--accent);
+  padding:24px 32px 0;
+  position:sticky;top:0;z-index:100;
+}
+.header-top{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;}
+.header-eyebrow{font-family:'Barlow Condensed',sans-serif;font-size:11px;font-weight:700;color:var(--accent);letter-spacing:3px;margin-bottom:4px;}
+.header-title{font-family:'Barlow Condensed',sans-serif;font-size:32px;font-weight:800;color:var(--text);letter-spacing:1px;line-height:1;}
+.header-title span{color:var(--accent);}
+.header-sub{font-size:12px;color:var(--muted);margin-top:4px;}
+.norma-badge{background:rgba(232,160,32,.15);border:1px solid rgba(232,160,32,.44);border-radius:10px;padding:8px 16px;text-align:center;white-space:nowrap;}
+.norma-badge .label{font-size:10px;color:var(--muted);letter-spacing:1px;}
+.norma-badge .value{font-family:'JetBrains Mono',monospace;color:var(--accent);font-weight:700;font-size:13px;}
+
+/* ── Tabs ─────────────────────────────────────────────────────────── */
+.tabs{display:flex;gap:4px;margin-top:20px;overflow-x:auto;padding-bottom:0;}
+.tab-btn{
+  background:transparent;color:var(--muted);
+  border:1px solid var(--border);border-bottom:none;
+  border-radius:8px 8px 0 0;padding:10px 18px;
+  font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:14px;
+  cursor:pointer;white-space:nowrap;letter-spacing:.5px;
+  transition:all .15s;outline:none;
+}
+.tab-btn:hover{color:var(--accent);border-color:var(--accent);}
+.tab-btn.active{background:var(--accent);color:#000;border-color:var(--accent);}
+
+/* ── Content ──────────────────────────────────────────────────────── */
+.content{max-width:1200px;margin:32px auto;padding:0 24px;}
+.panel{display:none;}
+.panel.active{display:block;}
+
+/* ── Section Header ───────────────────────────────────────────────── */
+.section-header{margin-bottom:24px;}
+.section-header h2{font-family:'Barlow Condensed',sans-serif;font-size:24px;font-weight:800;color:var(--accent);letter-spacing:.5px;display:flex;align-items:center;gap:10px;}
+.section-header p{color:var(--muted);font-size:13px;margin-top:4px;padding-left:32px;}
+
+/* ── Card ─────────────────────────────────────────────────────────── */
+.card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:20px;}
+.card-title{font-family:'Barlow Condensed',sans-serif;font-size:15px;font-weight:700;margin-bottom:14px;}
+.card-title.blue{color:var(--info);}
+.card-title.accent{color:var(--accent);}
+.card-title.green{color:var(--success);}
+.card-title.red{color:var(--danger);}
+
+/* ── Grid helpers ─────────────────────────────────────────────────── */
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+.grid-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px;}
+.grid-4{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:12px;}
+.grid-left-fixed{display:grid;grid-template-columns:320px 1fr;gap:16px;}
+.grid-left-340{display:grid;grid-template-columns:340px 1fr;gap:16px;}
+.flex-col{display:flex;flex-direction:column;gap:16px;}
+.gap-16{gap:16px;}
+.mt-16{margin-top:16px;}
+
+/* ── Form Controls ────────────────────────────────────────────────── */
+.field{margin-bottom:12px;}
+.field label{display:block;font-size:11px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin-bottom:4px;}
+.field-row{display:flex;align-items:center;gap:8px;}
+.field input[type=number],
+.field select{
+  width:100%;background:#0D1117;border:1px solid var(--border);
+  color:var(--text);border-radius:8px;padding:8px 12px;
+  font-size:15px;font-family:'JetBrains Mono',monospace;outline:none;
+  transition:border-color .2s;
+}
+.field select{font-family:'Barlow',sans-serif;font-size:14px;}
+.field input[type=number]:focus,
+.field select:focus{border-color:var(--accent);}
+.field .unit{color:var(--muted);font-size:13px;font-family:'JetBrains Mono',monospace;min-width:50px;}
+
+/* ── Result Row ───────────────────────────────────────────────────── */
+.result-row{display:flex;justify-content:space-between;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--border);}
+.result-row:last-child{border-bottom:none;}
+.result-row .rl{flex:1;}
+.result-row .rl .name{font-size:13px;color:var(--text);}
+.result-row .rl .formula{font-size:11px;color:var(--muted);font-family:'JetBrains Mono',monospace;margin-top:2px;}
+.result-row .rv{font-family:'JetBrains Mono',monospace;font-weight:600;font-size:16px;text-align:right;white-space:nowrap;}
+.result-row .rv .runit{font-size:11px;color:var(--muted);margin-left:4px;}
+.rv.c-accent{color:var(--accent);}
+.rv.c-success{color:var(--success);}
+.rv.c-danger{color:var(--danger);}
+.rv.c-info{color:var(--info);}
+
+/* ── Divider ──────────────────────────────────────────────────────── */
+.divider{height:1px;background:var(--border);margin:14px 0;}
+
+/* ── Badge ────────────────────────────────────────────────────────── */
+.badge{display:inline-block;border-radius:6px;padding:2px 8px;font-size:11px;font-weight:700;}
+
+/* ── Big stat box ─────────────────────────────────────────────────── */
+.stat-box{border-radius:10px;padding:14px;text-align:center;}
+.stat-box .stat-label{font-size:11px;color:var(--muted);margin-bottom:6px;}
+.stat-box .stat-value{font-size:22px;font-weight:800;font-family:'JetBrains Mono',monospace;}
+.stat-box .stat-unit{font-size:11px;color:var(--muted);}
+
+/* ── Progress bar ─────────────────────────────────────────────────── */
+.progress-wrap{display:flex;gap:12px;align-items:center;margin-top:14px;}
+.progress-track{flex:1;background:var(--border);border-radius:6px;height:16px;}
+.progress-fill{height:100%;border-radius:6px;transition:width .4s;}
+.progress-label{font-family:'JetBrains Mono',monospace;font-size:14px;color:var(--text);min-width:120px;}
+
+/* ── Note box ─────────────────────────────────────────────────────── */
+.note-box{padding:12px;border-radius:8px;font-size:12px;color:var(--muted);line-height:1.7;margin-top:10px;}
+
+/* ── Comparison box ───────────────────────────────────────────────── */
+.compare-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+.compare-box{border-radius:10px;padding:14px;}
+.compare-box .cb-title{font-weight:700;margin-bottom:8px;font-size:14px;}
+.compare-box .cb-data{font-family:'JetBrains Mono',monospace;font-size:13px;line-height:2;}
+.compare-box .cb-verdict{font-size:12px;margin-top:8px;}
+
+/* ── SVG Diagram ──────────────────────────────────────────────────── */
+.stress-diagram{display:block;margin:0 auto;}
+
+/* ── Responsive ───────────────────────────────────────────────────── */
+@media(max-width:768px){
+  .grid-2,.grid-3,.grid-4,.grid-left-fixed,.grid-left-340,.compare-grid{grid-template-columns:1fr;}
+  .header-title{font-size:22px;}
+  .content{padding:0 12px;}
+  .header{padding:16px 16px 0;}
+  .tabs{gap:3px;}
+  .tab-btn{padding:8px 10px;font-size:12px;}
+}
+</style>
+</head>
+<body>
+
+<!-- ══════════════════════════════════════════════════════════════════════
+     HEADER
+══════════════════════════════════════════════════════════════════════ -->
+<div class="header">
+  <div class="header-top">
+    <div>
+      <div class="header-eyebrow">ENGENHARIA ESTRUTURAL · NBR 6118</div>
+      <h1 class="header-title">APavan_CALCULADORA <span>CONCRETO PROTENDIDO</span></h1>
+      <div class="header-sub">Materiais · Seção · Tensões · Perdas · ELS · Alongamento</div>
+    </div>
+    <div class="norma-badge">
+      <div class="label">NORMA</div>
+      <div class="value">NBR 6118:2014</div>
+    </div>
+  </div>
+  <div class="tabs">
+    <button class="tab-btn active" data-tab="materiais">⚗️ MATERIAIS</button>
+    <button class="tab-btn" data-tab="secao">📐 SEÇÃO</button>
+    <button class="tab-btn" data-tab="tensoes">📊 TENSÕES</button>
+    <button class="tab-btn" data-tab="perdas">📉 PERDAS</button>
+    <button class="tab-btn" data-tab="flexao">🔩 FLEXÃO ELS</button>
+    <button class="tab-btn" data-tab="alongamento">📏 ALONGAMENTO</button>
+  </div>
+</div>
+
+<div class="content">
+
+<!-- ══════════════════════════════════════════════════════════════════════
+     PAINEL 1 – MATERIAIS
+══════════════════════════════════════════════════════════════════════ -->
+<div id="panel-materiais" class="panel active">
+  <div class="section-header">
+    <h2>⚗️ Propriedades dos Materiais</h2>
+    <p>Concreto e armadura ativa – NBR 6118 / NBR 7482</p>
+  </div>
+  <div class="grid-2">
+    <!-- Concreto -->
+    <div class="card">
+      <div class="card-title blue">🏗️ CONCRETO</div>
+      <div class="field">
+        <label>Resistência característica fck</label>
+        <div class="field-row">
+          <input type="number" id="m-fck" value="40" min="20" max="90">
+          <span class="unit">MPa</span>
+        </div>
+      </div>
+      <div class="divider"></div>
+      <div id="m-concreto-results"></div>
+      <div id="m-concreto-badge" style="margin-top:12px;"></div>
+    </div>
+    <!-- Aço -->
+    <div class="card">
+      <div class="card-title accent">🧵 ARMADURA ATIVA (CABO)</div>
+      <div class="field">
+        <label>Tipo de armadura ativa</label>
+        <div class="field-row">
+          <select id="m-tipo-aco">
+            <option value="1860">CP 190 RB – Cordoalha 7 fios (1860 MPa)</option>
+            <option value="1720">CP 175 RB – Cordoalha 7 fios (1720 MPa)</option>
+            <option value="1670">CP 170 RB – Cordoalha 7 fios (1670 MPa)</option>
+            <option value="1420">CP 145 RB – Fio (1420 MPa)</option>
+            <option value="custom">Personalizado</option>
+          </select>
+        </div>
+      </div>
+      <div id="m-custom-fields" style="display:none;">
+        <div class="field">
+          <label>fpk – resistência característica</label>
+          <div class="field-row">
+            <input type="number" id="m-fpk" value="1860" min="500" max="2200">
+            <span class="unit">MPa</span>
+          </div>
+        </div>
+        <div class="field">
+          <label>fp0,1k – limite convencional 0,1%</label>
+          <div class="field-row">
+            <input type="number" id="m-fp01k" value="1600" min="400" max="2000">
+            <span class="unit">MPa</span>
+          </div>
+        </div>
+      </div>
+      <div class="divider"></div>
+      <div id="m-aco-results"></div>
+    </div>
+  </div>
+  <!-- Fundamento -->
+  <div class="card mt-16">
+    <div class="card-title accent">📋 FUNDAMENTO – Por que usar aço de alta resistência?</div>
+    <div class="compare-grid" id="m-fundamento"></div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════════════════
+     PAINEL 2 – SEÇÃO TRANSVERSAL
+══════════════════════════════════════════════════════════════════════ -->
+<div id="panel-secao" class="panel">
+  <div class="section-header">
+    <h2>📐 Seção Transversal</h2>
+    <p>Propriedades geométricas da seção – viga ou laje</p>
+  </div>
+  <div class="grid-left-340">
+    <div class="card">
+      <div class="field">
+        <label>Tipo de seção</label>
+        <div class="field-row">
+          <select id="s-tipo">
+            <option value="ret">Retangular</option>
+            <option value="T">Seção T</option>
+            <option value="I">Seção I (Duplo T)</option>
+          </select>
+        </div>
+      </div>
+      <div class="field">
+        <label>Largura da alma bw</label>
+        <div class="field-row">
+          <input type="number" id="s-bw" value="300" min="50">
+          <span class="unit">mm</span>
+        </div>
+      </div>
+      <div class="field">
+        <label>Altura total h</label>
+        <div class="field-row">
+          <input type="number" id="s-h" value="700" min="100">
+          <span class="unit">mm</span>
+        </div>
+      </div>
+      <div id="s-mesa-sup-fields">
+        <div class="field">
+          <label>Largura mesa superior bfSup</label>
+          <div class="field-row">
+            <input type="number" id="s-bfsup" value="800" min="50">
+            <span class="unit">mm</span>
+          </div>
+        </div>
+        <div class="field">
+          <label>Espessura mesa superior tfSup</label>
+          <div class="field-row">
+            <input type="number" id="s-tfsup" value="120" min="10">
+            <span class="unit">mm</span>
+          </div>
+        </div>
+      </div>
+      <div id="s-mesa-inf-fields">
+        <div class="field">
+          <label>Largura mesa inferior bfInf</label>
+          <div class="field-row">
+            <input type="number" id="s-bfinf" value="200" min="50">
+            <span class="unit">mm</span>
+          </div>
+        </div>
+        <div class="field">
+          <label>Espessura mesa inferior tfInf</label>
+          <div class="field-row">
+            <input type="number" id="s-tfinf" value="150" min="10">
+            <span class="unit">mm</span>
+          </div>
+        </div>
+      </div>
+      <div class="field">
+        <label>Altura efetiva d</label>
+        <div class="field-row">
+          <input type="number" id="s-d" value="630" min="50">
+          <span class="unit">mm</span>
+        </div>
+      </div>
+    </div>
+    <div class="flex-col">
+      <div class="card">
+        <div class="card-title blue">PROPRIEDADES CALCULADAS</div>
+        <div id="s-props-results"></div>
+      </div>
+      <div class="card">
+        <div class="card-title accent">NÚCLEO CENTRAL (zona sem tração)</div>
+        <div id="s-nucleo-results"></div>
+        <div class="note-box" style="background:rgba(232,160,32,.07);border:1px solid rgba(232,160,32,.15);">
+          Para protensão completa (Classe P1/P2): excentricidade dos cabos deve estar dentro do núcleo central.
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════════════════
+     PAINEL 3 – TENSÕES
+══════════════════════════════════════════════════════════════════════ -->
+<div id="panel-tensoes" class="panel">
+  <div class="section-header">
+    <h2>📊 Tensões na Seção</h2>
+    <p>Distribuição de tensões normais – Estado Limite de Serviço</p>
+  </div>
+  <div class="grid-left-fixed">
+    <div class="card">
+      <div class="card-title blue">DADOS DE ENTRADA</div>
+      <div class="field"><label>Força de protensão P₀</label>
+        <div class="field-row"><input type="number" id="t-P" value="2000" min="0"><span class="unit">kN</span></div></div>
+      <div class="field"><label>Excentricidade e (da CG)</label>
+        <div class="field-row"><input type="number" id="t-e" value="200" min="0"><span class="unit">mm</span></div></div>
+      <div class="field"><label>Momento fletor externo M</label>
+        <div class="field-row"><input type="number" id="t-M" value="500" min="0"><span class="unit">kN.m</span></div></div>
+      <div class="divider"></div>
+      <div style="color:var(--muted);font-size:12px;margin-bottom:8px;">Propriedades da seção</div>
+      <div class="field"><label>Área A</label>
+        <div class="field-row"><input type="number" id="t-A" value="2100" min="1"><span class="unit">cm²</span></div></div>
+      <div class="field"><label>Inércia I</label>
+        <div class="field-row"><input type="number" id="t-I" value="175000" min="1"><span class="unit">cm⁴</span></div></div>
+      <div class="field"><label>Altura h</label>
+        <div class="field-row"><input type="number" id="t-h" value="700" min="10"><span class="unit">mm</span></div></div>
+      <div class="field"><label>CG (da base) ȳ</label>
+        <div class="field-row"><input type="number" id="t-ycg" value="350" min="1"><span class="unit">mm</span></div></div>
+      <div class="field"><label>fck do concreto</label>
+        <div class="field-row"><input type="number" id="t-fck" value="40" min="20" max="90"><span class="unit">MPa</span></div></div>
+    </div>
+    <div class="flex-col">
+      <div class="card">
+        <div class="card-title accent">PARCELAS DE TENSÃO</div>
+        <div id="t-parcelas"></div>
+      </div>
+      <div class="card">
+        <div class="card-title green">TENSÕES RESULTANTES ELS</div>
+        <div style="font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--muted);margin-bottom:12px;">
+          σ = −P/A ± P·e·y/I ± M·y/I  (compressão = negativo)
+        </div>
+        <div id="t-resultantes"></div>
+        <div id="t-badges" style="margin-top:12px;display:flex;gap:8px;"></div>
+        <div id="t-limite-info" style="margin-top:12px;font-size:12px;color:var(--muted);"></div>
+      </div>
+      <div class="card">
+        <div class="card-title blue">DIAGRAMA DE TENSÕES (ELS)</div>
+        <svg id="t-svg" class="stress-diagram" width="320" height="200" viewBox="0 0 320 200"></svg>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════════════════
+     PAINEL 4 – PERDAS
+══════════════════════════════════════════════════════════════════════ -->
+<div id="panel-perdas" class="panel">
+  <div class="section-header">
+    <h2>📉 Perdas de Protensão</h2>
+    <p>Perdas imediatas e diferidas (fluência, retração, relaxação, atrito)</p>
+  </div>
+  <div class="grid-3">
+    <!-- Atrito -->
+    <div class="card">
+      <div class="card-title red">⚡ ATRITO (imediata)</div>
+      <div class="field"><label>Coef. atrito μ</label>
+        <div class="field-row"><input type="number" id="p-mu" value="0.2" min="0" max="0.5" step="0.01"><span class="unit">—</span></div></div>
+      <div class="field"><label>Desvio total α</label>
+        <div class="field-row"><input type="number" id="p-alpha" value="0.3" step="0.01"><span class="unit">rad</span></div></div>
+      <div class="field"><label>Perda/comprimento k</label>
+        <div class="field-row"><input type="number" id="p-k" value="0.001" step="0.0001"><span class="unit">rad/m</span></div></div>
+      <div class="field"><label>Comprimento cabo L</label>
+        <div class="field-row"><input type="number" id="p-L" value="20" min="1"><span class="unit">m</span></div></div>
+      <div class="divider"></div>
+      <div id="p-atrito-res"></div>
+    </div>
+    <!-- Ancoragem -->
+    <div class="card">
+      <div class="card-title red">⚓ ANCORAGEM (imediata)</div>
+      <div class="field"><label>Área Ap</label>
+        <div class="field-row"><input type="number" id="p-Ap" value="15" min="0.1" step="0.1"><span class="unit">cm²</span></div></div>
+      <div class="field"><label>Deslizamento ancoragem δ</label>
+        <div class="field-row"><input type="number" id="p-delta-anc" value="6" min="0"><span class="unit">mm</span></div></div>
+      <div class="field"><label>Módulo Ep</label>
+        <div class="field-row"><input type="number" id="p-Ep" value="195000" min="100000"><span class="unit">MPa</span></div></div>
+      <div class="divider"></div>
+      <div id="p-anc-res"></div>
+    </div>
+    <!-- Encurtamento -->
+    <div class="card">
+      <div class="card-title red">🔄 ENCURTAMENTO ELÁSTICO</div>
+      <div class="field"><label>Módulo Ec</label>
+        <div class="field-row"><input type="number" id="p-Ec" value="33000" min="10000"><span class="unit">MPa</span></div></div>
+      <div class="field"><label>σ_c ao nível do cabo</label>
+        <div class="field-row"><input type="number" id="p-sigma-c" value="8" min="0" step="0.5"><span class="unit">MPa</span></div></div>
+      <div class="divider"></div>
+      <div id="p-elas-res"></div>
+    </div>
+  </div>
+  <div class="grid-3 mt-16">
+    <!-- Fluência -->
+    <div class="card">
+      <div class="card-title accent">🕐 FLUÊNCIA (diferida)</div>
+      <div class="field"><label>Coef. fluência φ</label>
+        <div class="field-row"><input type="number" id="p-fi" value="2.5" min="0" max="5" step="0.1"><span class="unit">—</span></div></div>
+      <div class="divider"></div>
+      <div id="p-fluencia-res"></div>
+    </div>
+    <!-- Retração -->
+    <div class="card">
+      <div class="card-title accent">💧 RETRAÇÃO (diferida)</div>
+      <div class="field"><label>Deform. retração εcs</label>
+        <div class="field-row"><input type="number" id="p-eps-cs" value="0.0003" step="0.00005" min="0"><span class="unit">—</span></div></div>
+      <div class="divider"></div>
+      <div id="p-ret-res"></div>
+    </div>
+    <!-- Relaxação -->
+    <div class="card">
+      <div class="card-title accent">🔩 RELAXAÇÃO (diferida)</div>
+      <div class="field"><label>Taxa de relaxação ρ</label>
+        <div class="field-row"><input type="number" id="p-relax" value="3.0" min="0" max="10" step="0.1"><span class="unit">%</span></div></div>
+      <div class="field"><label>Força inicial P₀</label>
+        <div class="field-row"><input type="number" id="p-P0" value="1000" min="0"><span class="unit">kN</span></div></div>
+      <div class="divider"></div>
+      <div id="p-relax-res"></div>
+    </div>
+  </div>
+  <!-- Resumo -->
+  <div class="card mt-16">
+    <div style="font-family:'Barlow Condensed',sans-serif;font-size:18px;font-weight:800;color:var(--accent);margin-bottom:14px;">📋 RESUMO DAS PERDAS</div>
+    <div class="grid-4" id="p-resumo-boxes"></div>
+    <div class="progress-wrap">
+      <div class="progress-track"><div class="progress-fill" id="p-progress"></div></div>
+      <span class="progress-label" id="p-progress-label"></span>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════════════════
+     PAINEL 5 – FLEXÃO ELS
+══════════════════════════════════════════════════════════════════════ -->
+<div id="panel-flexao" class="panel">
+  <div class="section-header">
+    <h2>🔩 Verificação à Flexão – ELS</h2>
+    <p>NBR 6118 – Estado Limite de Serviço – Classes de protensão P1/P2/P3</p>
+  </div>
+  <div class="grid-2">
+    <div class="card">
+      <div class="card-title blue">GEOMETRIA E CARGAS</div>
+      <div class="field"><label>bw</label>
+        <div class="field-row"><input type="number" id="f-bw" value="300" min="50"><span class="unit">mm</span></div></div>
+      <div class="field"><label>h</label>
+        <div class="field-row"><input type="number" id="f-h" value="700" min="100"><span class="unit">mm</span></div></div>
+      <div class="field"><label>d – altura efetiva</label>
+        <div class="field-row"><input type="number" id="f-d" value="630" min="50"><span class="unit">mm</span></div></div>
+      <div class="field"><label>fck</label>
+        <div class="field-row"><input type="number" id="f-fck" value="40" min="20" max="90"><span class="unit">MPa</span></div></div>
+      <div class="field"><label>Força de protensão P</label>
+        <div class="field-row"><input type="number" id="f-P" value="1800" min="0"><span class="unit">kN</span></div></div>
+      <div class="field"><label>Excentricidade e</label>
+        <div class="field-row"><input type="number" id="f-e" value="200" min="0"><span class="unit">mm</span></div></div>
+      <div class="field"><label>Momento permanente Mg</label>
+        <div class="field-row"><input type="number" id="f-Mg" value="300" min="0"><span class="unit">kN.m</span></div></div>
+      <div class="field"><label>Momento variável Mq</label>
+        <div class="field-row"><input type="number" id="f-Mq" value="200" min="0"><span class="unit">kN.m</span></div></div>
+      <div class="field">
+        <label>Classe de protensão (NBR 6118)</label>
+        <div class="field-row">
+          <select id="f-classe">
+            <option value="P1">P1 – Protensão Completa (sem tração)</option>
+            <option value="P2" selected>P2 – Protensão Limitada (σ ≤ fctk,inf)</option>
+            <option value="P3">P3 – Protensão Parcial (σ ≤ 0,5fctm)</option>
+          </select>
+        </div>
+      </div>
+    </div>
+    <div class="flex-col">
+      <div class="card">
+        <div class="card-title accent">RESULTADOS ELS</div>
+        <div id="f-els-results"></div>
+        <div id="f-badges" style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap;"></div>
+      </div>
+      <div class="card">
+        <div class="card-title green">MOMENTOS CARACTERÍSTICOS</div>
+        <div id="f-momentos"></div>
+        <div id="f-status-badge" style="margin-top:10px;"></div>
+        <div class="note-box" style="background:rgba(63,185,80,.07);border:1px solid rgba(63,185,80,.15);">
+          ▸ Viga protendida resiste ao dobro do momento de viga armada equivalente.<br>
+          ▸ A protensão mantém seção em compressão, aumentando durabilidade.<br>
+          ▸ Toda a seção colabora, aumentando momento de inércia efetivo.
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════════════════
+     PAINEL 6 – ALONGAMENTO
+══════════════════════════════════════════════════════════════════════ -->
+<div id="panel-alongamento" class="panel">
+  <div class="section-header">
+    <h2>📏 Controle do Alongamento</h2>
+    <p>Verificação em campo do alongamento dos cabos – conforme Freyssinet</p>
+  </div>
+  <div class="grid-left-fixed">
+    <div class="card">
+      <div class="card-title blue">PARÂMETROS DO CABO</div>
+      <div class="field"><label>Tensão inicial σ_p0</label>
+        <div class="field-row"><input type="number" id="al-sigma" value="1200" min="0" max="2000"><span class="unit">MPa</span></div></div>
+      <div class="field"><label>fpk do aço</label>
+        <div class="field-row"><input type="number" id="al-fpk" value="1860" min="400" max="2200"><span class="unit">MPa</span></div></div>
+      <div class="field"><label>Módulo Ep</label>
+        <div class="field-row"><input type="number" id="al-Ep" value="195000" min="100000"><span class="unit">MPa</span></div></div>
+      <div class="field"><label>Comprimento do cabo L</label>
+        <div class="field-row"><input type="number" id="al-L" value="20" min="1" step="0.5"><span class="unit">m</span></div></div>
+      <div class="field"><label>Coef. atrito μ</label>
+        <div class="field-row"><input type="number" id="al-mu" value="0.18" min="0" max="0.5" step="0.01"><span class="unit">—</span></div></div>
+      <div class="field"><label>Perda por curvatura k</label>
+        <div class="field-row"><input type="number" id="al-k" value="0.001" step="0.0001"><span class="unit">rad/m</span></div></div>
+      <div class="field"><label>Ângulo total α</label>
+        <div class="field-row"><input type="number" id="al-alpha" value="0.3" step="0.01"><span class="unit">rad</span></div></div>
+      <div class="field"><label>Deslizamento ancoragem δ</label>
+        <div class="field-row"><input type="number" id="al-delta" value="6" min="0"><span class="unit">mm</span></div></div>
+    </div>
+    <div class="flex-col">
+      <div class="card">
+        <div class="card-title accent">CÁLCULO DO ALONGAMENTO TEÓRICO</div>
+        <div id="al-results"></div>
+        <div id="al-badges" style="margin-top:12px;display:flex;gap:10px;flex-wrap:wrap;"></div>
+      </div>
+      <div class="card">
+        <div class="card-title blue">COMPARATIVO – AÇO BAIXA × ALTA RESISTÊNCIA</div>
+        <div class="compare-grid" id="al-compare"></div>
+        <div class="note-box" style="background:rgba(232,160,32,.07);border:1px solid rgba(232,160,32,.2);">
+          <span style="color:var(--accent);font-weight:700;">Freyssinet (1928):</span>
+          O controle do alongamento é feito medindo-se o deslocamento relativo com escala milimétrica,
+          comparando com o valor teórico calculado pelo projetista.
+          Tolerância usual: ±5%. Caso fora, investigar atrito excessivo, cabo preso ou erro de pressão.
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+</div><!-- /content -->
+
+<script>
+// ══════════════════════════════════════════════════════════════════════════
+// UTILITÁRIOS
+// ══════════════════════════════════════════════════════════════════════════
+const $ = id => document.getElementById(id);
+const val = id => parseFloat($(id).value) || 0;
+
+function fmt(n, dec=3){ return typeof n==='number' ? n.toFixed(dec) : n; }
+
+function resultRow(name, value, unit='', colorClass='c-success', formula=''){
+  return `<div class="result-row">
+    <div class="rl">
+      <div class="name">${name}</div>
+      ${formula ? `<div class="formula">${formula}</div>` : ''}
+    </div>
+    <div class="rv ${colorClass}">${fmt(value)}<span class="runit">${unit}</span></div>
+  </div>`;
+}
+
+function resultRowStr(name, value, unit='', colorClass='c-success', formula=''){
+  return `<div class="result-row">
+    <div class="rl">
+      <div class="name">${name}</div>
+      ${formula ? `<div class="formula">${formula}</div>` : ''}
+    </div>
+    <div class="rv ${colorClass}">${value}<span class="runit">${unit}</span></div>
+  </div>`;
+}
+
+function badge(text, color){
+  return `<span class="badge" style="background:${color}22;border:1px solid ${color}44;color:${color};">${text}</span>`;
+}
+
+// ══════════════════════════════════════════════════════════════════════════
+// TABS
+// ══════════════════════════════════════════════════════════════════════════
+document.querySelectorAll('.tab-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+    btn.classList.add('active');
+    $('panel-' + btn.dataset.tab).classList.add('active');
+  });
+});
+
+// ══════════════════════════════════════════════════════════════════════════
+// MÓDULO 1 – MATERIAIS
+// ══════════════════════════════════════════════════════════════════════════
+const ACO_PRESETS = {
+  '1860': { fpk: 1860, fp01k: 1600 },
+  '1720': { fpk: 1720, fp01k: 1520 },
+  '1670': { fpk: 1670, fp01k: 1480 },
+  '1420': { fpk: 1420, fp01k: 1280 },
+};
+
+function calcMateriais(){
+  const fck = val('m-fck');
+  // Concreto
+  const Ecs = 5600 * Math.sqrt(fck);
+  const Ecs_tang = 0.85 * 1.05 * Ecs;
+  const fctm = fck <= 50 ? 0.3 * Math.pow(fck, 2/3) : 2.12 * Math.log(1 + fck/10);
+  const fctkinf = 0.7 * fctm;
+  const fctksup = 1.3 * fctm;
+
+  $('m-concreto-results').innerHTML =
+    resultRow('Módulo de elasticidade secante E<sub>cs</sub>', Ecs, 'MPa', 'c-info', '5600 √fck') +
+    resultRow('Módulo de elasticidade tangente', Ecs_tang, 'MPa', 'c-muted', '0.85 × αi × Ecs') +
+    resultRow('Resistência média à tração f<sub>ctm</sub>', fctm, 'MPa', 'c-success',
+      fck<=50 ? '0.3 × fck^(2/3)' : '2.12 × ln(1 + fck/10)') +
+    resultRow('f<sub>ctk,inf</sub>  (0.7 × fctm)', fctkinf, 'MPa', 'c-success') +
+    resultRow('f<sub>ctk,sup</sub>  (1.3 × fctm)', fctksup, 'MPa', 'c-success');
+
+  const badgeText = fck < 40 ? 'Concreto convencional (C20–C35)' :
+    fck <= 55 ? 'Concreto de alta resistência' : 'Concreto de ultra-alta resistência';
+  const bColor = fck >= 40 ? '#3FB950' : '#E8A020';
+  $('m-concreto-badge').innerHTML = badge(badgeText, bColor);
+
+  // Aço
+  const tipoSelect = $('m-tipo-aco').value;
+  let fpk, fp01k;
+  if(tipoSelect === 'custom'){
+    fpk = val('m-fpk'); fp01k = val('m-fp01k');
+  } else {
+    const p = ACO_PRESETS[tipoSelect];
+    fpk = p.fpk; fp01k = p.fp01k;
+  }
+  const Ep = 195000;
+  const fpd = fp01k / 1.15;
+
+  $('m-aco-results').innerHTML =
+    resultRow('Módulo de elasticidade E<sub>p</sub>', Ep, 'MPa', 'c-info', 'Cordoalhas (NBR 7482)') +
+    resultRow('f<sub>pk</sub> – Resistência característica', fpk, 'MPa', 'c-success') +
+    resultRow('f<sub>p0,1k</sub> – Limite 0,1%', fp01k, 'MPa', 'c-success') +
+    resultRow('f<sub>pd</sub> = f<sub>p0,1k</sub> / γs1 (γs1=1.15)', fpd, 'MPa', 'c-accent', 'fp0,1k / 1.15');
+
+  // Fundamento
+  const eps_baixa = (124 / 200000).toFixed(5);
+  const eps_alta = (fpd / 200000).toFixed(5);
+  $('m-fundamento').innerHTML = `
+    <div class="compare-box" style="background:rgba(248,81,73,.1);border:1px solid rgba(248,81,73,.25);">
+      <div class="cb-title" style="color:#F85149;">Aço comum (σ ≈ 124 MPa)</div>
+      <div class="cb-data">ε = 124 / 200 000 = ${eps_baixa}<br>
+        Perdas fluência + retração: εc ≈ 0,06–0,08%</div>
+      <div class="cb-verdict" style="color:#F85149;">εs ≈ εc → protensão quase completamente perdida</div>
+    </div>
+    <div class="compare-box" style="background:rgba(63,185,80,.1);border:1px solid rgba(63,185,80,.25);">
+      <div class="cb-title" style="color:#3FB950;">Aço alta resistência (σ ≈ ${fpd.toFixed(0)} MPa)</div>
+      <div class="cb-data">ε = ${fpd.toFixed(0)} / 200 000 = ${eps_alta}<br>
+        Perdas: εc ≈ 0,08%</div>
+      <div class="cb-verdict" style="color:#3FB950;">ΔL_aço >> ΔL_concreto → Protensão efetiva! ✓</div>
+    </div>`;
+}
+
+$('m-fck').addEventListener('input', calcMateriais);
+$('m-tipo-aco').addEventListener('change', () => {
+  const v = $('m-tipo-aco').value;
+  $('m-custom-fields').style.display = v === 'custom' ? 'block' : 'none';
+  if(v !== 'custom'){ const p = ACO_PRESETS[v]; $('m-fpk').value=p.fpk; $('m-fp01k').value=p.fp01k; }
+  calcMateriais();
+});
+['m-fpk','m-fp01k'].forEach(id => $(id).addEventListener('input', calcMateriais));
+calcMateriais();
+
+// ══════════════════════════════════════════════════════════════════════════
+// MÓDULO 2 – SEÇÃO
+// ══════════════════════════════════════════════════════════════════════════
+function calcSecao(){
+  const tipo = $('s-tipo').value;
+  const bw = val('s-bw'), h = val('s-h');
+  const bfSup = val('s-bfsup'), tfSup = val('s-tfsup');
+  const bfInf = val('s-bfinf'), tfInf = val('s-tfinf');
+
+  let A, y_top, I, W_sup, W_inf, y_cg;
+
+  if(tipo === 'ret'){
+    A = bw * h;
+    y_top = h / 2;
+    I = bw * Math.pow(h, 3) / 12;
+  } else if(tipo === 'T'){
+    const Aw = bw * (h - tfSup), Af = bfSup * tfSup;
+    A = Aw + Af;
+    y_top = (Af * tfSup/2 + Aw * (tfSup + (h-tfSup)/2)) / A;
+    I = (bfSup*Math.pow(tfSup,3)/12) + Af*Math.pow(y_top - tfSup/2,2)
+      + (bw*Math.pow(h-tfSup,3)/12) + Aw*Math.pow((h-y_top)-(h-tfSup)/2,2);
+  } else {
+    const Alma = bw*(h-tfSup-tfInf), MS = bfSup*tfSup, MI = bfInf*tfInf;
+    A = Alma + MS + MI;
+    y_top = (MS*tfSup/2 + Alma*(tfSup+(h-tfSup-tfInf)/2) + MI*(h-tfInf/2)) / A;
+    I = (bfSup*Math.pow(tfSup,3)/12) + MS*Math.pow(y_top-tfSup/2,2)
+      + (bw*Math.pow(h-tfSup-tfInf,3)/12) + Alma*Math.pow(y_top-tfSup-(h-tfSup-tfInf)/2,2)
+      + (bfInf*Math.pow(tfInf,3)/12) + MI*Math.pow(y_top-(h-tfInf/2),2);
+  }
+
+  y_cg = h - y_top;
+  W_sup = I / y_top;
+  W_inf = I / (h - y_top);
+  const r2 = I / A;
+  const e_kern_inf = r2 / y_cg;
+  const e_kern_sup = r2 / (h - y_cg);
+
+  $('s-props-results').innerHTML =
+    resultRow('Área da seção transversal A', A/1e4, 'cm²', 'c-accent', 'Σ(b × h) parcelas') +
+    resultRowStr('Centro de gravidade (da base) ȳ', y_cg.toFixed(1), 'mm', 'c-success') +
+    resultRow('Momento de inércia I', I/1e8, 'cm⁴', 'c-accent', 'I = Σ(bh³/12 + Ad²)') +
+    resultRow('Módulo resistente superior W<sub>sup</sub>', W_sup/1e6, 'cm³', 'c-success', 'I / y_sup') +
+    resultRow('Módulo resistente inferior W<sub>inf</sub>', W_inf/1e6, 'cm³', 'c-success', 'I / y_inf');
+
+  $('s-nucleo-results').innerHTML =
+    resultRow('Raio de giração² (r² = I/A)', r2/1e4, 'cm²', 'c-info', 'I / A') +
+    resultRowStr("Kern inferior (e'₁ = r²/ȳ)", e_kern_inf.toFixed(1), 'mm', 'c-accent', 'r²/ȳ — cabo não gera tração no topo') +
+    resultRowStr("Kern superior (e'₂ = r²/y_sup)", e_kern_sup.toFixed(1), 'mm', 'c-accent', 'r²/y_sup — cabo não gera tração na base');
+}
+
+function updateSecaoFields(){
+  const tipo = $('s-tipo').value;
+  $('s-mesa-sup-fields').style.display = (tipo==='T'||tipo==='I') ? 'block' : 'none';
+  $('s-mesa-inf-fields').style.display = tipo==='I' ? 'block' : 'none';
+  calcSecao();
+}
+
+$('s-tipo').addEventListener('change', updateSecaoFields);
+['s-bw','s-h','s-bfsup','s-tfsup','s-bfinf','s-tfinf','s-d'].forEach(id => $(id).addEventListener('input', calcSecao));
+updateSecaoFields();
+
+// ══════════════════════════════════════════════════════════════════════════
+// MÓDULO 3 – TENSÕES
+// ══════════════════════════════════════════════════════════════════════════
+function calcTensoes(){
+  const P = val('t-P'), e = val('t-e'), M = val('t-M');
+  const A = val('t-A'), I = val('t-I'), h = val('t-h'), yCG = val('t-ycg');
+  const fck = val('t-fck');
+
+  const Pmm = P * 1000;       // N
+  const Amm = A * 100;        // mm²
+  const Imm = I * 1e4;        // mm⁴
+  const Mmm = M * 1e6;        // N.mm
+  const y_inf = yCG;
+  const y_sup = h - yCG;
+
+  const sigC = Pmm / Amm;
+  const sigPsup = Pmm * e * y_sup / Imm;
+  const sigPinf = Pmm * e * y_inf / Imm;
+  const sigMsup = Mmm * y_sup / Imm;
+  const sigMinf = Mmm * y_inf / Imm;
+
+  const sig_sup = -sigC + sigPsup - sigMsup;
+  const sig_inf = -sigC - sigPinf + sigMinf;
+
+  const fctm = fck<=50 ? 0.3*Math.pow(fck,2/3) : 2.12*Math.log(1+fck/10);
+  const limiteTrac = 0.7 * fctm;
+
+  $('t-parcelas').innerHTML =
+    resultRow('σ_c = P/A (compressão centrada)', sigC, 'MPa', 'c-info', 'P / A') +
+    resultRow('σ_Pe,sup = P×e×y_sup / I (topo)', sigPsup, 'MPa', 'c-success', 'P×e×y_sup / I') +
+    resultRow('σ_Pe,inf = P×e×y_inf / I (base)', sigPinf, 'MPa', 'c-success', 'P×e×y_inf / I') +
+    resultRow('σ_M,sup = M×y_sup / I (topo)', sigMsup, 'MPa', 'c-accent', 'M×y_sup / I') +
+    resultRow('σ_M,inf = M×y_inf / I (base)', sigMinf, 'MPa', 'c-accent', 'M×y_inf / I');
+
+  const statusSup = sig_sup < 0 ? 'COMPRESSÃO' : sig_sup <= limiteTrac ? 'TRAÇÃO ADMISSÍVEL' : 'TRAÇÃO EXCESSIVA';
+  const statusInf = sig_inf < 0 ? 'COMPRESSÃO' : sig_inf <= limiteTrac ? 'TRAÇÃO ADMISSÍVEL' : 'TRAÇÃO EXCESSIVA';
+  const colorSup = statusSup==='COMPRESSÃO' ? 'c-success' : statusSup==='TRAÇÃO ADMISSÍVEL' ? 'c-accent' : 'c-danger';
+  const colorInf = statusInf==='COMPRESSÃO' ? 'c-success' : statusInf==='TRAÇÃO ADMISSÍVEL' ? 'c-accent' : 'c-danger';
+
+  $('t-resultantes').innerHTML =
+    resultRow(`Tensão no TOPO — ${statusSup}`, sig_sup, 'MPa', colorSup, '-P/A + Pe·y_sup/I - M·y_sup/I') +
+    resultRow(`Tensão na BASE — ${statusInf}`, sig_inf, 'MPa', colorInf, '-P/A - Pe·y_inf/I + M·y_inf/I');
+
+  const bColorSup = statusSup==='COMPRESSÃO' ? '#3FB950' : statusSup==='TRAÇÃO ADMISSÍVEL' ? '#E8A020' : '#F85149';
+  const bColorInf = statusInf==='COMPRESSÃO' ? '#3FB950' : statusInf==='TRAÇÃO ADMISSÍVEL' ? '#E8A020' : '#F85149';
+  $('t-badges').innerHTML = badge('TOPO: ' + statusSup, bColorSup) + ' ' + badge('BASE: ' + statusInf, bColorInf);
+  $('t-limite-info').textContent = `Limite de tração ELS (P2): fctk,inf = ${limiteTrac.toFixed(2)} MPa`;
+
+  drawStressDiagram(sig_sup, sig_inf, h);
+}
+
+function drawStressDiagram(sig_sup, sig_inf, h){
+  const svg = $('t-svg');
+  const W=320, H=200, cx=W/2, topY=25, botY=H-25;
+  const max = Math.max(Math.abs(sig_sup), Math.abs(sig_inf), 0.1);
+  const scale = (cx-40) / max;
+  const topX = cx + sig_sup * scale;
+  const botX = cx + sig_inf * scale;
+
+  const hasCross = (sig_sup > 0) !== (sig_inf > 0);
+  let crossY = topY;
+  if(hasCross) crossY = topY + (botY-topY)*Math.abs(sig_sup)/(Math.abs(sig_sup)+Math.abs(sig_inf));
+
+  let pts;
+  if(hasCross) pts = `${cx},${topY} ${topX},${topY} ${cx},${crossY} ${botX},${botY} ${cx},${botY}`;
+  else pts = `${cx},${topY} ${topX},${topY} ${botX},${botY} ${cx},${botY}`;
+
+  const allComp = sig_sup<=0 && sig_inf<=0;
+  const allTrac = sig_sup>=0 && sig_inf>=0;
+  const fillColor = allComp ? '#3FB950' : allTrac ? '#F85149' : '#E8A020';
+
+  svg.innerHTML = `
+    <rect x="${cx-12}" y="${topY}" width="24" height="${botY-topY}" fill="#21262D"/>
+    <polygon points="${pts}" fill="${fillColor}44" stroke="${fillColor}" stroke-width="1.5"/>
+    <line x1="${cx}" y1="${topY-12}" x2="${cx}" y2="${botY+12}" stroke="#8B949E" stroke-width="0.8" stroke-dasharray="4"/>
+    <text x="${topX+(sig_sup>=0?8:-8)}" y="${topY+4}"
+      fill="${sig_sup>=0?'#F85149':'#3FB950'}" font-size="11" text-anchor="${sig_sup>=0?'start':'end'}"
+      font-family="JetBrains Mono,monospace">${sig_sup.toFixed(2)} MPa</text>
+    <text x="${botX+(sig_inf>=0?8:-8)}" y="${botY+4}"
+      fill="${sig_inf>=0?'#F85149':'#3FB950'}" font-size="11" text-anchor="${sig_inf>=0?'start':'end'}"
+      font-family="JetBrains Mono,monospace">${sig_inf.toFixed(2)} MPa</text>
+    <text x="8" y="${topY+4}" fill="#8B949E" font-size="10" font-family="JetBrains Mono,monospace">TOPO</text>
+    <text x="8" y="${botY+4}" fill="#8B949E" font-size="10" font-family="JetBrains Mono,monospace">BASE</text>
+    <text x="${cx+4}" y="${topY-4}" fill="#8B949E" font-size="10" font-family="JetBrains Mono,monospace">σ=0</text>
+    ${hasCross ? `<circle cx="${cx}" cy="${crossY}" r="3" fill="#E8A020"/>` : ''}
+  `;
+}
+
+['t-P','t-e','t-M','t-A','t-I','t-h','t-ycg','t-fck'].forEach(id => $(id).addEventListener('input', calcTensoes));
+calcTensoes();
+
+// ══════════════════════════════════════════════════════════════════════════
+// MÓDULO 4 – PERDAS
+// ══════════════════════════════════════════════════════════════════════════
+function calcPerdas(){
+  const mu = val('p-mu'), alpha = val('p-alpha'), k = val('p-k'), L = val('p-L');
+  const Ap = val('p-Ap'), delta_anc = val('p-delta-anc'), Ep = val('p-Ep');
+  const Ec = val('p-Ec'), sigma_c = val('p-sigma-c');
+  const fi = val('p-fi'), eps_cs = val('p-eps-cs');
+  const relax = val('p-relax'), P0 = val('p-P0');
+
+  const Ap_mm2 = Ap * 100;
+  const n = Ep / Ec;
+
+  // Perdas imediatas
+  const fator_atrito = 1 - Math.exp(-(mu*alpha + k*L));
+  const dP_atrito = P0 * fator_atrito;
+  const dP_anc = (delta_anc * Ep * Ap_mm2) / (L * 1000);
+  const dP_elas = n * sigma_c * Ap_mm2 / 1000;
+
+  // Perdas diferidas
+  const eps_cc = fi * sigma_c / Ec;
+  const dSig_fluencia = Ep * eps_cc;
+  const dP_fluencia = dSig_fluencia * Ap_mm2 / 1000;
+  const dSig_ret = Ep * eps_cs;
+  const dP_ret = dSig_ret * Ap_mm2 / 1000;
+  const dP_relax = P0 * (relax / 100);
+
+  const total_im = dP_atrito + dP_anc + dP_elas;
+  const total_df = dP_fluencia + dP_ret + dP_relax;
+  const total = total_im + total_df;
+  const P_inf = Math.max(P0 - total, 0);
+  const pct = (total / Math.max(P0,0.001)) * 100;
+
+  $('p-atrito-res').innerHTML =
+    resultRow('ΔP (atrito)', dP_atrito, 'kN', 'c-danger', 'P₀[1−e^(−μα−kx)]');
+  $('p-anc-res').innerHTML =
+    resultRow('ΔP (ancoragem)', dP_anc, 'kN', 'c-danger', 'δ × Ep × Ap / L');
+  $('p-elas-res').innerHTML =
+    resultRow('Relação modular n = Ep/Ec', n, '—', 'c-info', 'Ep / Ec') +
+    resultRow('ΔP (encurtamento elástico)', dP_elas, 'kN', 'c-danger', 'n × σ_c × Ap');
+  $('p-fluencia-res').innerHTML =
+    resultRowStr('εcc = φ × σ_c / Ec', eps_cc.toFixed(5), '—', 'c-info') +
+    resultRow('Δσ_p fluência', dSig_fluencia, 'MPa', 'c-danger', 'Ep × εcc') +
+    resultRow('ΔP (fluência)', dP_fluencia, 'kN', 'c-danger');
+  $('p-ret-res').innerHTML =
+    resultRow('Δσ_p retração', dSig_ret, 'MPa', 'c-danger', 'Ep × εcs') +
+    resultRow('ΔP (retração)', dP_ret, 'kN', 'c-danger');
+  $('p-relax-res').innerHTML =
+    resultRow('ΔP (relaxação)', dP_relax, 'kN', 'c-danger', 'P₀ × ρ%');
+
+  const items = [
+    { label:'P₀ (inicial)', val:P0, color:'#58A6FF' },
+    { label:'Perdas imediatas', val:total_im, color:'#F85149' },
+    { label:'Perdas diferidas', val:total_df, color:'#E8A020' },
+    { label:'P∞ (efetiva final)', val:P_inf, color:'#3FB950' },
+  ];
+  $('p-resumo-boxes').innerHTML = items.map(i => `
+    <div class="stat-box" style="background:${i.color}15;border:1px solid ${i.color}33;">
+      <div class="stat-label">${i.label}</div>
+      <div class="stat-value" style="color:${i.color};">${i.val.toFixed(1)}</div>
+      <div class="stat-unit">kN</div>
+    </div>`).join('');
+
+  const pFillColor = pct < 20 ? '#3FB950' : pct < 35 ? '#E8A020' : '#F85149';
+  $('p-progress').style.width = Math.max(0, 100-pct) + '%';
+  $('p-progress').style.background = pFillColor;
+  $('p-progress-label').textContent = `Perda: ${pct.toFixed(1)}%`;
+}
+
+['p-mu','p-alpha','p-k','p-L','p-Ap','p-delta-anc','p-Ep','p-Ec','p-sigma-c',
+ 'p-fi','p-eps-cs','p-relax','p-P0'].forEach(id => $(id).addEventListener('input', calcPerdas));
+calcPerdas();
+
+// ══════════════════════════════════════════════════════════════════════════
+// MÓDULO 5 – FLEXÃO ELS
+// ══════════════════════════════════════════════════════════════════════════
+function calcFlexao(){
+  const bw=val('f-bw'), h=val('f-h'), fck=val('f-fck');
+  const P=val('f-P'), e=val('f-e'), Mg=val('f-Mg'), Mq=val('f-Mq');
+  const classe=$('f-classe').value;
+
+  const A = bw * h;
+  const I = bw * Math.pow(h,3) / 12;
+  const W_inf = I / (h/2);
+
+  const fctm = fck<=50 ? 0.3*Math.pow(fck,2/3) : 2.12*Math.log(1+fck/10);
+  const fctkinf = 0.7 * fctm;
+
+  const M_ELS = Mg + Mq;
+  const M_QP = Mg + 0.6*Mq;
+
+  const limites = { P1: 0, P2: fctkinf, P3: 0.5*fctm };
+  const lim = limites[classe] || 0;
+
+  const Pmm = P*1000, Amm=A, Imm=I, y=h/2;
+  const sig_inf = -Pmm/Amm - Pmm*e*y/Imm + (M_ELS*1e6)*y/Imm;
+  const sig_sup = -Pmm/Amm + Pmm*e*y/Imm - (M_ELS*1e6)*y/Imm;
+
+  const ok_inf = sig_inf <= lim + 0.001;
+  const ok_sup = sig_sup <= lim + 0.001;
+
+  // Momento descompressão e fissuração
+  const M_desc = (Pmm/Amm + Pmm*e/W_inf) * W_inf / 1e6;
+  const M_fiss = M_desc + fctkinf * W_inf / 1e6;
+
+  $('f-els-results').innerHTML =
+    resultRow('M_ELS = Mg + Mq', M_ELS, 'kN.m', 'c-info', 'Combinação rara') +
+    resultRow('M_QP = Mg + 0.6Mq', M_QP, 'kN.m', 'c-muted', 'Quase-permanente') +
+    resultRow('fctm', fctm, 'MPa', 'c-success') +
+    resultRow('fctk,inf = 0.7 × fctm', fctkinf, 'MPa', 'c-success') +
+    resultRow(`Limite de tração (classe ${classe})`, lim, 'MPa', 'c-accent') +
+    resultRow('σ_inf (base)', sig_inf, 'MPa', ok_inf ? 'c-success' : 'c-danger') +
+    resultRow('σ_sup (topo)', sig_sup, 'MPa', ok_sup ? 'c-success' : 'c-danger');
+
+  $('f-badges').innerHTML =
+    badge('BASE: ' + (ok_inf?'OK ✓':'NG ✗'), ok_inf?'#3FB950':'#F85149') + ' ' +
+    badge('TOPO: ' + (ok_sup?'OK ✓':'NG ✗'), ok_sup?'#3FB950':'#F85149');
+
+  $('f-momentos').innerHTML =
+    resultRow('Momento de descompressão M_desc', M_desc, 'kN.m', 'c-accent', '(P/A + Pe/Winf) × Winf') +
+    resultRow('Momento de fissuração M_cr', M_fiss, 'kN.m', 'c-accent', 'M_desc + fctk,inf × Winf');
+
+  const statusM = M_ELS <= M_desc ? 'M_ELS < M_desc (seção descomprimida)'
+    : M_ELS <= M_fiss ? 'M_ELS < M_cr (não-fissurada)' : 'M_ELS > M_cr (fissurada)';
+  const statusColor = M_ELS <= M_desc ? '#3FB950' : M_ELS <= M_fiss ? '#E8A020' : '#F85149';
+  $('f-status-badge').innerHTML = badge(statusM, statusColor);
+}
+
+['f-bw','f-h','f-d','f-fck','f-P','f-e','f-Mg','f-Mq'].forEach(id => $(id).addEventListener('input', calcFlexao));
+$('f-classe').addEventListener('change', calcFlexao);
+calcFlexao();
+
+// ══════════════════════════════════════════════════════════════════════════
+// MÓDULO 6 – ALONGAMENTO
+// ══════════════════════════════════════════════════════════════════════════
+function calcAlongamento(){
+  const sigma = val('al-sigma'), fpk = val('al-fpk'), Ep = val('al-Ep');
+  const L = val('al-L'), mu = val('al-mu'), k = val('al-k');
+  const alpha = val('al-alpha'), delta = val('al-delta');
+
+  const sigmaL = sigma * Math.exp(-(mu*alpha + k*L));
+  const sigma_med = (sigma + sigmaL) / 2;
+  const eps_med = sigma_med / Ep;
+  const deltaL_cabo = eps_med * L * 1000;
+  const deltaL_liq = deltaL_cabo - delta;
+  const eficiencia = (deltaL_liq / Math.max(deltaL_cabo,0.001)) * 100;
+
+  $('al-results').innerHTML =
+    resultRow('Tensão inicial σ₀ (no macaco)', sigma, 'MPa', 'c-accent') +
+    resultRow('Tensão final σ_L (extremo passivo)', sigmaL, 'MPa', 'c-info', 'σ₀ × e^(−μα − kL)') +
+    resultRow('Tensão média σ_med', sigma_med, 'MPa', 'c-success', '(σ₀ + σ_L) / 2') +
+    resultRowStr('Deformação média ε = σ_med / Ep', eps_med.toFixed(5), '—', 'c-muted') +
+    resultRow('Δ_teórico = ε × L', deltaL_cabo, 'mm', 'c-accent', 'ε_med × L × 1000') +
+    resultRow('Retorno por ancoragem δ', delta, 'mm', 'c-danger') +
+    resultRow('ΔL líquido (medido em campo)', deltaL_liq, 'mm', 'c-accent');
+
+  const eBadgeColor = eficiencia > 90 ? '#3FB950' : eficiencia > 75 ? '#E8A020' : '#F85149';
+  const rBadgeColor = (sigma/fpk) > 0.8 ? '#F85149' : '#3FB950';
+  $('al-badges').innerHTML =
+    badge(`Eficiência: ${eficiencia.toFixed(1)}%`, eBadgeColor) +
+    badge(`σ₀/fpk = ${(sigma/fpk*100).toFixed(1)}%`, rBadgeColor);
+
+  // Comparativo
+  const sig_baixa = 124;
+  const eps_baixa = sig_baixa / Ep;
+  const dL_baixa = eps_baixa * L * 1000;
+  $('al-compare').innerHTML = `
+    <div class="compare-box" style="background:rgba(248,81,73,.1);border:1px solid rgba(248,81,73,.3);">
+      <div class="cb-title" style="color:#F85149;">Aço comum (σ=124 MPa)</div>
+      <div class="cb-data">ε = ${eps_baixa.toFixed(5)}<br>ΔL = ${dL_baixa.toFixed(2)} mm<br>ε_concreto ≈ 0,0008</div>
+      <div class="cb-verdict" style="color:#F85149;">ΔL_aço ≈ ΔL_concreto<br>→ Protensão perdida!</div>
+    </div>
+    <div class="compare-box" style="background:rgba(63,185,80,.1);border:1px solid rgba(63,185,80,.3);">
+      <div class="cb-title" style="color:#3FB950;">Aço alta resistência (σ=${sigma} MPa)</div>
+      <div class="cb-data">ε = ${eps_med.toFixed(5)}<br>ΔL = ${deltaL_cabo.toFixed(2)} mm<br>ε_concreto ≈ 0,0008</div>
+      <div class="cb-verdict" style="color:#3FB950;">ΔL_aço >> ΔL_concreto<br>→ Protensão efetiva! ✓</div>
+    </div>`;
+}
+
+['al-sigma','al-fpk','al-Ep','al-L','al-mu','al-k','al-alpha','al-delta']
+  .forEach(id => $(id).addEventListener('input', calcAlongamento));
+calcAlongamento();
+
+// Cor muted como variável CSS para uso inline
+document.documentElement.style.setProperty('--muted-rgb','139,148,158');
+</script>
+</body>
+</html>
